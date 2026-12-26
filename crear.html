@@ -117,53 +117,54 @@
           </div>
         </div>
 
-        <!-- PASO 7: Visualizar y generar enlace -->
+        <!-- PASO 7: Generar con QR y HTML -->
         <div class="step-pane" data-step="7">
-          <h2>Paso 7 · Visualizar y generar enlace</h2>
-          <p class="pane-sub">Revisa tu tarjeta y genera un enlace listo para compartir o convertir en código QR.</p>
+          <h2>Paso 7 · Exportar con QR y HTML</h2>
+          <p class="pane-sub">Genera un código QR listo para escanear o imprimir, o descarga tu tarjeta como un archivo HTML independiente.</p>
 
-          <div class="sub-box" style="margin-top:0;margin-bottom:16px;">
-            <div class="sub-box-title">Identidad de florería o negocio (opcional)</div>
-            <div class="form-row-2">
-              <div class="field">
-                <label for="inp-biz-name">Nombre del negocio</label>
-                <input id="inp-biz-name" type="text" maxlength="50" placeholder="Ej: Maison Rose Florería">
+          <div class="export-grid">
+            <!-- Opción 1: Código QR -->
+            <div class="export-card">
+              <div class="export-card-head">
+                <span class="export-tag">Opción 1</span>
+                <h3>Generar con Código QR</h3>
+                <p>Ideal para enviar por WhatsApp o imprimir y colocar junto a un ramo o regalo.</p>
               </div>
-              <div class="field">
-                <label for="inp-biz-tag">Subtítulo breve</label>
-                <input id="inp-biz-tag" type="text" maxlength="50" placeholder="Ej: Con tu ramo especial">
+              <div class="qr-preview-box">
+                <canvas id="qr-canvas" width="220" height="220" aria-label="Vista previa de código QR"></canvas>
+                <span id="qr-status" class="qr-status">Generando código QR...</span>
+              </div>
+              <div class="field" style="margin-bottom:10px;">
+                <label for="share-url">Enlace codificado en el QR</label>
+                <div class="share-url-row" style="margin:0;">
+                  <input id="share-url" type="text" readonly aria-label="Enlace generado">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-copy">Copiar</button>
+                </div>
+              </div>
+              <div class="export-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-download-qr">Descargar QR (PNG)</button>
+                <button type="button" class="btn btn-champagne btn-sm" id="btn-download-qr-card">Tarjeta QR imprimible</button>
+                <a class="btn btn-whatsapp btn-sm" id="btn-wa" href="#" target="_blank" rel="noopener">Enviar por WhatsApp</a>
               </div>
             </div>
-            <div class="form-row-2">
-              <div class="field" style="margin-bottom:0;">
-                <label for="inp-biz-logo">Logotipo (URL opcional)</label>
-                <input id="inp-biz-logo" type="url" placeholder="https://.../logo.png">
-              </div>
-              <div class="field" style="margin-bottom:0;">
-                <label for="inp-biz-url">Sitio o Instagram (opcional)</label>
-                <input id="inp-biz-url" type="url" placeholder="https://instagram.com/...">
-              </div>
-            </div>
-          </div>
 
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" id="btn-generate" style="flex:1;min-width:200px;">
-              Generar enlace definitivo
-            </button>
-            <a class="btn btn-ghost" id="btn-open-full" href="tarjeta.html" target="_blank" rel="noopener">
-              Abrir vista completa
-            </a>
-          </div>
-
-          <div class="share-result" id="share-result">
-            <strong style="color:var(--champagne-soft);font-size:13.5px;">Enlace listo para entregar</strong>
-            <div class="share-url-row">
-              <input id="share-url" type="text" readonly aria-label="Enlace generado">
-              <button type="button" class="btn btn-champagne btn-sm" id="btn-copy">Copiar</button>
-            </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a class="btn btn-whatsapp btn-sm" id="btn-wa" href="#" target="_blank" rel="noopener" style="flex:1;">Enviar por WhatsApp</a>
-              <a class="btn btn-ghost btn-sm" id="btn-open-share" href="#" target="_blank" rel="noopener">Probar enlace</a>
+            <!-- Opción 2: Archivo HTML -->
+            <div class="export-card">
+              <div class="export-card-head">
+                <span class="export-tag">Opción 2</span>
+                <h3>Generar en HTML</h3>
+                <p>Descarga un solo archivo <code>.html</code> con toda la animación, colores, sonidos y mensaje integrados. Funciona sin internet ni servidor.</p>
+              </div>
+              <div class="html-summary" id="html-summary">
+                <div><span>Archivo</span><strong id="html-filename">tarjeta.html</strong></div>
+                <div><span>Plantilla</span><strong id="html-tpl-name">Árbol del Amor</strong></div>
+                <div><span>Formato</span><strong>HTML5 autocontenido</strong></div>
+              </div>
+              <div class="export-actions">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-download-html">Descargar HTML</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-html">Copiar código HTML</button>
+                <a class="btn btn-ghost btn-sm" id="btn-open-full" href="tarjeta.html" target="_blank" rel="noopener">Abrir vista completa</a>
+              </div>
             </div>
           </div>
         </div>
@@ -216,6 +217,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/music.js"></script>
   <script src="js/cards-data.js"></script>
@@ -240,7 +242,7 @@
         { n: 4, label: "Detalles" },
         { n: 5, label: "Fotos" },
         { n: 6, label: "Música" },
-        { n: 7, label: "Enlace" }
+        { n: 7, label: "QR y HTML" }
       ];
 
       const params = new URLSearchParams(window.location.search);
@@ -270,19 +272,9 @@
       const inpDate = document.getElementById("inp-date");
       const inpMessage = document.getElementById("inp-message");
       const charCount = document.getElementById("char-count");
-
-      const inpBizName = document.getElementById("inp-biz-name");
-      const inpBizTag = document.getElementById("inp-biz-tag");
-      const inpBizLogo = document.getElementById("inp-biz-logo");
-      const inpBizUrl = document.getElementById("inp-biz-url");
-
-      // Precargar marca de negocio desde config si estuviera activa
-      if (cfg.business && cfg.business.enabled) {
-        inpBizName.value = cfg.business.name || "";
-        inpBizTag.value = cfg.business.tagline || "";
-        inpBizLogo.value = cfg.business.logoUrl || "";
-        inpBizUrl.value = cfg.business.storeUrl || "";
-      }
+      const shareUrlInput = document.getElementById("share-url");
+      const qrCanvas = document.getElementById("qr-canvas");
+      const qrStatus = document.getElementById("qr-status");
 
       function esc(str) {
         return String(str || "")
@@ -532,16 +524,104 @@
           }
         }
 
-        const bizName = inpBizName.value.trim();
-        if (bizName) {
-          payload.biz = {
-            name: bizName,
-            tagline: inpBizTag.value.trim(),
-            logo: inpBizLogo.value.trim(),
-            storeUrl: inpBizUrl.value.trim()
-          };
-        }
         return payload;
+      }
+
+      function slugify(str) {
+        return String(str || "especial")
+          .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-|-$/g, "")
+          .slice(0, 32) || "especial";
+      }
+
+      function buildQrMatrix(text) {
+        if (typeof window.qrcode !== "function") return null;
+        for (const lvl of ["M", "L"]) {
+          try {
+            const qr = window.qrcode(0, lvl);
+            qr.addData(text);
+            qr.make();
+            return qr;
+          } catch {}
+        }
+        return null;
+      }
+
+      function drawQrToCanvas(canvas, text, sizePx, fg = "#240a14", bg = "#ffffff") {
+        const qr = buildQrMatrix(text);
+        if (!qr) return false;
+        const count = qr.getModuleCount();
+        const quiet = 3;
+        const total = count + quiet * 2;
+        const scale = sizePx / total;
+        canvas.width = sizePx;
+        canvas.height = sizePx;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, sizePx, sizePx);
+        ctx.fillStyle = fg;
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              const x = Math.floor((c + quiet) * scale);
+              const y = Math.floor((r + quiet) * scale);
+              const w = Math.ceil((c + quiet + 1) * scale) - x;
+              const h = Math.ceil((r + quiet + 1) * scale) - y;
+              ctx.fillRect(x, y, w, h);
+            }
+          }
+        }
+        return true;
+      }
+
+      function refreshExportPanel(payload, rel) {
+        const abs = new URL(rel, window.location.href).href;
+        shareUrlInput.value = abs;
+        document.getElementById("btn-wa").href =
+          `https://wa.me/?text=${encodeURIComponent(`Preparé una tarjeta especial de San Valentín para ti.\nÁbrela aquí: ${abs}`)}`;
+        document.getElementById("html-filename").textContent = `tarjeta-${slugify(payload.to)}.html`;
+        document.getElementById("html-tpl-name").textContent = currentTemplate.title;
+
+        const ok = drawQrToCanvas(qrCanvas, abs, 220, "#240a14", "#ffffff");
+        qrStatus.textContent = ok
+          ? "Listo para escanear con cualquier cámara"
+          : "No se pudo cargar la librería QR (revisa conexión)";
+      }
+
+      async function buildStandaloneHtml(payload) {
+        if (payload.tipo === "biu-te-amo") {
+          const resp = await fetch("biu-te-amo/index.html");
+          let html = await resp.text();
+          const safeSub = JSON.stringify(payload.headline || "Feliz Aniversario");
+          const safeWord = JSON.stringify(payload.finalWord || "TE AMO");
+          const safeShoot = JSON.stringify(payload.shootWord || "biu");
+          html = html
+            .replace(/subtitle:\s*"[^"]*"/, `subtitle: ${safeSub}`)
+            .replace(/finalWord:\s*"[^"]*"/, `finalWord: ${safeWord}`)
+            .replace(/shootWord:\s*"[^"]*"/, `shootWord: ${safeShoot}`);
+          return html;
+        }
+
+        const [tplResp, musicResp, dataResp] = await Promise.all([
+          fetch("tarjeta.html"),
+          fetch("js/music.js"),
+          fetch("js/cards-data.js")
+        ]);
+        let html = await tplResp.text();
+        const musicJs = await musicResp.text();
+        const dataJs = await dataResp.text();
+        const presetJson = JSON.stringify(payload).replace(/</g, "\\u003c");
+        const inlined =
+          `<script>window.__PRESET_CARD__ = ${presetJson};<\/script>\n` +
+          `<script>${musicJs}<\/script>\n` +
+          `<script>${dataJs}<\/script>`;
+        html = html.replace(
+          /<script src="js\/music\.js"><\/script>\s*<script src="js\/cards-data\.js"><\/script>/,
+          () => inlined
+        );
+        return html;
       }
 
       let previewTimer = null;
@@ -556,10 +636,11 @@
         iframe.src = rel + "&embed=1";
         document.getElementById("btn-open-full").href = rel;
         previewLabel.textContent = currentTemplate.title;
+        refreshExportPanel(payload, rel);
       }
 
       // Listeners
-      [inpTo, inpFrom, inpHeadline, inpDate, inpMessage, inpBizName, inpBizTag, inpBizLogo, inpBizUrl].forEach((el) => {
+      [inpTo, inpFrom, inpHeadline, inpDate, inpMessage].forEach((el) => {
         el.addEventListener("input", () => {
           if (el === inpMessage) charCount.textContent = String(inpMessage.value.length);
           schedulePreview();
@@ -599,27 +680,124 @@
       });
       document.getElementById("btn-reload-preview").addEventListener("click", updatePreview);
 
-      document.getElementById("btn-generate").addEventListener("click", () => {
-        const payload = collectPayload();
-        const rel = `tarjeta.html?d=${encodeCardData(payload)}`;
-        const abs = new URL(rel, window.location.href).href;
-        document.getElementById("share-url").value = abs;
-        document.getElementById("btn-open-share").href = rel;
-        document.getElementById("btn-wa").href =
-          `https://wa.me/?text=${encodeURIComponent(`Preparé una tarjeta especial de San Valentín para ti.\nÁbrela aquí: ${abs}`)}`;
-        document.getElementById("share-result").classList.add("visible");
-        window.showToast("Enlace personalizado generado");
-      });
-
       document.getElementById("btn-copy").addEventListener("click", async () => {
-        const input = document.getElementById("share-url");
         try {
-          await navigator.clipboard.writeText(input.value);
+          await navigator.clipboard.writeText(shareUrlInput.value);
         } catch {
-          input.select();
+          shareUrlInput.select();
           document.execCommand("copy");
         }
         window.showToast("Enlace copiado al portapapeles");
+      });
+
+      // Descargar solo QR PNG (alta resolución)
+      document.getElementById("btn-download-qr").addEventListener("click", () => {
+        const url = shareUrlInput.value;
+        const off = document.createElement("canvas");
+        if (!drawQrToCanvas(off, url, 640, "#240a14", "#ffffff")) {
+          window.showToast("No se pudo generar el QR");
+          return;
+        }
+        const a = document.createElement("a");
+        a.href = off.toDataURL("image/png");
+        a.download = `qr-${slugify(collectPayload().to)}.png`;
+        a.click();
+        window.showToast("QR descargado en PNG");
+      });
+
+      // Descargar tarjeta elegante imprimible con QR (ideal para ramos/regalos)
+      document.getElementById("btn-download-qr-card").addEventListener("click", () => {
+        const payload = collectPayload();
+        const url = shareUrlInput.value;
+        const qrOff = document.createElement("canvas");
+        if (!drawQrToCanvas(qrOff, url, 480, "#2c0d19", "#ffffff")) {
+          window.showToast("No se pudo generar el QR");
+          return;
+        }
+        const c = document.createElement("canvas");
+        c.width = 900;
+        c.height = 1200;
+        const ctx = c.getContext("2d");
+
+        // Fondo marfil con doble marco dorado
+        ctx.fillStyle = "#fbf4ee";
+        ctx.fillRect(0, 0, 900, 1200);
+        ctx.strokeStyle = "#c89d58";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(42, 42, 816, 1116);
+        ctx.strokeStyle = "rgba(184, 33, 74, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(58, 58, 784, 1084);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#a31f46";
+        ctx.font = "600 22px Georgia, serif";
+        ctx.fillText("UN DETALLE ESPECIAL", 450, 140);
+
+        ctx.fillStyle = "#3a1421";
+        ctx.font = "italic 600 58px Georgia, serif";
+        ctx.fillText(`Para: ${payload.to}`, 450, 224);
+
+        // Caja blanca para QR
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(190, 290, 520, 520);
+        ctx.strokeStyle = "rgba(200, 157, 88, 0.55)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(190, 290, 520, 520);
+        ctx.drawImage(qrOff, 210, 310, 480, 480);
+
+        ctx.fillStyle = "#7c384b";
+        ctx.font = "italic 34px Georgia, serif";
+        ctx.fillText("Escanea el código QR", 450, 892);
+        ctx.fillText("para abrir tu tarjeta", 450, 938);
+
+        ctx.fillStyle = "#c89d58";
+        ctx.fillRect(350, 984, 200, 2);
+
+        ctx.fillStyle = "#4f1628";
+        ctx.font = "600 32px Georgia, serif";
+        ctx.fillText(`Con cariño, ${payload.from}`, 450, 1044);
+
+        ctx.fillStyle = "#9e6d2c";
+        ctx.font = "500 20px sans-serif";
+        ctx.fillText(payload.date || "14 de Febrero, 2027", 450, 1094);
+
+        const a = document.createElement("a");
+        a.href = c.toDataURL("image/png");
+        a.download = `tarjeta-qr-${slugify(payload.to)}.png`;
+        a.click();
+        window.showToast("Tarjeta imprimible con QR descargada");
+      });
+
+      // Descargar archivo HTML independiente
+      document.getElementById("btn-download-html").addEventListener("click", async () => {
+        try {
+          const payload = collectPayload();
+          const html = await buildStandaloneHtml(payload);
+          const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = objUrl;
+          a.download = `tarjeta-${slugify(payload.to)}.html`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+          window.showToast("Archivo HTML descargado");
+        } catch (err) {
+          console.error(err);
+          window.showToast("Abre el editor desde http://localhost:3000 o Vercel para exportar HTML");
+        }
+      });
+
+      // Copiar código HTML
+      document.getElementById("btn-copy-html").addEventListener("click", async () => {
+        try {
+          const html = await buildStandaloneHtml(collectPayload());
+          await navigator.clipboard.writeText(html);
+          window.showToast("Código HTML copiado");
+        } catch (err) {
+          console.error(err);
+          window.showToast("No se pudo copiar el HTML");
+        }
       });
 
       // Init

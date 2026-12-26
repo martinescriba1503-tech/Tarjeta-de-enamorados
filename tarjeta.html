@@ -1558,7 +1558,7 @@
       const isEmbed = params.get("embed") === "1";
       if (isEmbed) document.body.classList.add("embed-mode");
 
-      const decoded = decodeCardData(params.get("d"));
+      const decoded = window.__PRESET_CARD__ || decodeCardData(params.get("d"));
       const tipo = (decoded && decoded.tipo) || params.get("tipo") || "arbol-amor";
       const template = getTemplateById(tipo);
       const data = Object.assign({}, template.defaults, decoded || {});
