@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>biu · TE AMO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #FFFCFA;
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .scene {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #FFFCFA;
+    }
+
+    /* Personaje SVG fijo en el tercio izquierdo */
+    .char-layer {
+      position: absolute;
+      left: clamp(14px, 3.8vw, 56px);
+      top: 52%;
+      transform: translateY(-48%);
+      width: min(30vw, 340px);
+      max-height: 76dvh;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .char-layer svg {
+      width: 100%;
+      height: auto;
+      max-height: 76dvh;
+      display: block;
+      overflow: visible;
+    }
+
+    .draw-path {
+      fill: none;
+      stroke: #111111;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .face-part {
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+    .face-part.visible { opacity: 1; }
+
+    .biu-group {
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    .biu-group.visible { opacity: 1; }
+
+    .biu-trail {
+      fill: none;
+      stroke: #FF758F;
+      stroke-width: 2.6;
+      stroke-linecap: round;
+    }
+
+    .biu-text {
+      font-family: 'Quicksand', 'Nunito', 'Segoe UI', sans-serif;
+      font-size: 23px;
+      font-weight: 700;
+      fill: #111111;
+      letter-spacing: -0.4px;
+    }
+
+    .biu-heart {
+      fill: #FF94AC;
+      stroke: #FF5D80;
+      stroke-width: 1.4;
+      transform-origin: center;
+      transform-box: fill-box;
+    }
+
+    /* Subtítulo serif debajo del corazón grande */
+    .subtitle {
+      position: absolute;
+      left: 65%;
+      top: 80%;
+      transform: translate(-50%, -50%);
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+      font-weight: 400;
+      font-size: clamp(20px, 3vw, 40px);
+      letter-spacing: 0.4px;
+      color: #C93B4B;
+      opacity: 0;
+      transition: opacity 0.7s ease;
+      pointer-events: none;
+      white-space: nowrap;
+      text-align: center;
+      z-index: 3;
+    }
+    .subtitle.visible { opacity: 1; }
+
+    /* Canvas 2D siempre encima para que la explosión pase delante del personaje */
+    #fx-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+      display: block;
+    }
+
+    /* Pantalla de inicio con sonido (desbloquea AudioContext en móviles) */
+    .start-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 15;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: rgba(255, 252, 250, 0.94);
+      backdrop-filter: blur(6px);
+      text-align: center;
+      padding: 20px;
+    }
+    .start-overlay.show { display: flex; }
+
+    .start-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: 1.5px solid #E60026;
+      background: #E60026;
+      color: #FFFCFA;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      padding: 13px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 12px 28px rgba(230, 0, 38, 0.22);
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .start-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+    .start-sub {
+      font-size: 13px;
+      color: #8f4752;
+      margin: 0;
+    }
+
+    /* Aviso elegante para girar el celular en horizontal ("echado") */
+    .rotate-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #FFFCFA;
+      padding: 28px 22px;
+      text-align: center;
+    }
+    .rotate-overlay.show { display: flex; }
+
+    .phone-icon {
+      width: 58px;
+      height: 92px;
+      border: 3px solid #C93B4B;
+      border-radius: 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: rotatePhone 2.4s ease-in-out infinite;
+    }
+    .phone-icon::after {
+      content: "";
+      position: absolute;
+      bottom: 7px;
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      background: #C93B4B;
+    }
+    .phone-icon svg {
+      width: 22px;
+      height: 22px;
+      fill: #E60026;
+    }
+    @keyframes rotatePhone {
+      0%, 20%  { transform: rotate(0deg); }
+      55%, 80% { transform: rotate(-90deg); }
+      100%     { transform: rotate(0deg); }
+    }
+
+    .rotate-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 26px;
+      color: #9e2234;
+      margin: 0;
+    }
+    .rotate-text {
+      font-size: 14px;
+      color: #7c454e;
+      max-width: 290px;
+      line-height: 1.5;
+      margin: 0;
+    }
+    .rotate-skip {
+      margin-top: 4px;
+      border: none;
+      background: transparent;
+      color: #b62e3e;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 6px 10px;
+    }
+
+    /* Controles discretos en esquina inferior derecha */
+    .ctrl-bar {
+      position: absolute;
+      right: max(14px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid rgba(201, 59, 75, 0.3);
+      background: rgba(255, 252, 250, 0.9);
+      color: #B62E3E;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: opacity 0.35s ease, transform 0.2s ease, background 0.2s ease;
+      backdrop-filter: blur(6px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pill-btn:hover {
+      background: #E60026;
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .pill-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Ajuste fino para celular en horizontal (pantallas anchas pero bajitas) */
+    @media (max-height: 480px) and (orientation: landscape) {
+      .char-layer {
+        left: max(12px, env(safe-area-inset-left));
+        width: min(29vw, 220px);
+        top: 52%;
+      }
+      .subtitle {
+        top: 84%;
+        font-size: clamp(18px, 5.2vh, 28px);
+      }
+      .pill-btn {
+        font-size: 11.5px;
+        padding: 5px 12px;
+      }
+    }
+
+    /* Fallback vertical si el usuario decide continuar así */
+    @media (max-width: 720px) and (orientation: portrait) {
+      .char-layer {
+        left: 50%;
+        top: 23%;
+        transform: translate(-54%, -50%);
+        width: min(46vw, 190px);
+      }
+      .subtitle {
+        left: 50%;
+        top: 78%;
+        font-size: clamp(22px, 6vw, 30px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene" id="scene">
+    <!-- Personaje SVG doodle minimalista -->
+    <div class="char-layer" id="char-layer" aria-hidden="true">
+      <svg id="doodle-svg" viewBox="0 0 280 250" xmlns="http://www.w3.org/2000/svg">
+        <path id="outline-head" class="draw-path" stroke-width="4.2"
+          d="M 118,128 C 82,132 50,115 44,82 C 37,46 66,18 106,18 C 148,18 176,45 174,80 C 172,107 154,123 130,127" />
+        <path id="outline-body" class="draw-path" stroke-width="4.2"
+          d="M 86,125 C 79,144 74,162 72,188 L 70,224 L 100,224 L 102,202 C 103,198 111,198 112,202 L 114,224 L 146,224 L 143,186 C 141,168 138,154 133,144" />
+        <path id="outline-arm-l" class="draw-path" stroke-width="4"
+          d="M 78,144 C 66,156 62,172 68,185 C 71,190 76,188 78,180" />
+        <path id="outline-arm-r" class="draw-path" stroke-width="4"
+          d="M 129,129 C 145,127 158,120 172,110
+             C 174,104 172,96 177,94 C 181,92 184,99 183,106
+             L 202,99 C 207,97 210,104 204,108 L 190,116
+             C 194,119 193,124 188,125 C 191,128 189,133 184,133
+             L 172,132 C 158,141 146,147 134,149" />
+        <g id="face-group" class="face-part">
+          <circle cx="94" cy="76" r="4.6" fill="#111111" />
+          <circle cx="132" cy="76" r="4.6" fill="#111111" />
+          <path d="M 103,88 C 109,98 119,98 125,88" fill="none" stroke="#111111" stroke-width="3.6" stroke-linecap="round" />
+          <g stroke="#FF94AC" stroke-width="2" stroke-linecap="round" opacity="0.8">
+            <line x1="80" y1="88" x2="77" y2="95" />
+            <line x1="85" y1="89" x2="82" y2="96" />
+            <line x1="141" y1="88" x2="144" y2="95" />
+            <line x1="146" y1="87" x2="149" y2="94" />
+          </g>
+        </g>
+        <g id="biu-group" class="biu-group">
+          <path id="biu-trail" class="biu-trail" d="M 209,102 C 216,96 220,90 227,82" />
+          <g id="biu-mini-heart" transform="translate(237, 66) rotate(14)">
+            <path class="biu-heart"
+              d="M 0,10 C -11,1 -19,-7 -16,-15 C -14,-21 -5,-22 0,-15 C 5,-22 14,-21 16,-15 C 19,-7 11,1 0,10 Z" />
+          </g>
+          <text id="biu-word" class="biu-text" x="211" y="132">biu</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Subtítulo serif -->
+    <div id="subtitle" class="subtitle">Feliz Aniversario</div>
+
+    <!-- Canvas 2D vectorizado (encima del personaje) -->
+    <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+    <!-- Aviso para girar el celular horizontalmente -->
+    <div class="rotate-overlay" id="rotate-overlay">
+      <div class="phone-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 20.6C6.4 15.8 3 12.6 3 8.8 3 6.2 5 4.2 7.5 4.2c1.6 0 3 .8 4.5 2.4 1.5-1.6 2.9-2.4 4.5-2.4C19 4.2 21 6.2 21 8.8c0 3.8-3.4 7-9 11.8z"/></svg>
+      </div>
+      <h2 class="rotate-title">Gira tu celular</h2>
+      <p class="rotate-text">Coloca tu teléfono en posición horizontal para disfrutar esta tarjeta a pantalla completa.</p>
+      <button type="button" class="rotate-skip" id="rotate-skip">Continuar en vertical</button>
+    </div>
+
+    <!-- Botón inicial para desbloquear sonido y arrancar -->
+    <div class="start-overlay" id="start-overlay">
+      <button type="button" class="start-btn" id="start-btn">Abrir con sonido</button>
+      <p class="start-sub">Sube un poquito el volumen para escuchar cada efecto</p>
+    </div>
+
+    <!-- Controles discretos -->
+    <div class="ctrl-bar">
+      <button type="button" class="pill-btn" id="sound-btn" aria-label="Activar o silenciar sonido">Sonido: ON</button>
+      <button type="button" class="pill-btn hidden" id="replay-btn">Repetir</button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * CONFIGURACIÓN EDITABLE
+     * Parámetros URL opcionales: ?subtitle=...&finalWord=...&shootWord=...&embed=1&abrir=0
+     */
+    const CONFIG = {
+      subtitle: "Feliz Aniversario",
+      finalWord: "TE AMO",
+      shootWord: "biu",
+      colors: {
+        bg: "#FFFCFA",
+        ink: "#111111",
+        heartMain: "#E60026",
+        pinks: ["#FF4D6D", "#FF758F", "#FFA3B5"],
+        subtitle: "#C93B4B"
+      },
+      speed: 1,
+      showStartButton: true,   // muestra "Abrir con sonido" para desbloquear AudioContext en celulares
+      requireLandscape: true   // pide girar el celular horizontalmente ("echado")
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const isEmbed = urlParams.get("embed") === "1";
+    (function applyQueryOverrides() {
+      if (urlParams.get("subtitle")) CONFIG.subtitle = urlParams.get("subtitle").slice(0, 60);
+      if (urlParams.get("finalWord")) CONFIG.finalWord = urlParams.get("finalWord").slice(0, 14);
+      if (urlParams.get("shootWord")) CONFIG.shootWord = urlParams.get("shootWord").slice(0, 10);
+      if (urlParams.get("abrir") === "0" || isEmbed) CONFIG.showStartButton = false;
+      if (isEmbed || urlParams.get("allowPortrait") === "1") CONFIG.requireLandscape = false;
+    })();
+
+    /* ======================================================================
+       MOTOR DE SONIDO Y EFECTOS (Web Audio API puro, sin MP3 externos)
+       ====================================================================== */
+    const SFX = (function () {
+      let ctx = null;
+      let enabled = true;
+
+      function ensure() {
+        if (!enabled) return null;
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return null;
+        if (!ctx) ctx = new AudioCtor();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, dur, vol = 0.06, type = "sine", delay = 0) {
+        const c = ensure();
+        if (!c) return;
+        const t = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(g); g.connect(c.destination);
+        osc.start(t); osc.stop(t + dur + 0.03);
+      }
+
+      return {
+        unlock: ensure,
+        isEnabled: () => enabled,
+        toggle() {
+          enabled = !enabled;
+          if (enabled) ensure();
+          return enabled;
+        },
+        // Suave toque de lápiz/trazo al dibujar
+        pencilTick() {
+          tone(180 + Math.random() * 80, 0.045, 0.012, "triangle");
+        },
+        // Pop suave escalonado al aparecer filas del corazón grande
+        heartPop(progress) {
+          const base = 360 + progress * 320;
+          tone(base, 0.14, 0.032, "sine");
+        },
+        // Sonrisa del personaje
+        smileChime() {
+          tone(659.25, 0.25, 0.035, "sine", 0);
+          tone(880, 0.35, 0.03, "sine", 0.09);
+        },
+        // Disparo tierno "biu!" con deslizamiento y campanita
+        biuShot() {
+          const c = ensure();
+          if (!c) return;
+          const now = c.currentTime;
+          const osc = c.createOscillator();
+          const g = c.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(1420, now + 0.16);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.28);
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.exponentialRampToValueAtTime(0.08, now + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+          osc.connect(g); g.connect(c.destination);
+          osc.start(now); osc.stop(now + 0.34);
+          // Destello final del corazoncito
+          tone(1567.98, 0.45, 0.038, "sine", 0.18);
+          tone(2093.0, 0.55, 0.024, "sine", 0.26);
+        },
+        // Acorde suave al aparecer "Feliz Aniversario"
+        subtitleChord() {
+          [261.63, 329.63, 392.0, 493.88].forEach((f, i) => {
+            tone(f, 1.4, 0.026, "sine", i * 0.07);
+          });
+        },
+        // Explosión mágica de partículas (whoosh + destellos)
+        burst() {
+          const c = ensure();
+          if (!c) return;
+          const now = c.currentTime;
+          // Ruido filtrado muy suave para aire de explosión
+          const bufLen = Math.floor(c.sampleRate * 0.38);
+          const buf = c.createBuffer(1, bufLen, c.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+          }
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const filter = c.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(600, now);
+          filter.frequency.exponentialRampToValueAtTime(1900, now + 0.32);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.07, now);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+          src.connect(filter); filter.connect(g); g.connect(c.destination);
+          src.start(now);
+
+          // Campanitas dispersas
+          [784, 987.77, 1174.66, 1318.5, 1567.98].forEach((f, i) => {
+            tone(f, 0.48, 0.03, "sine", 0.04 + i * 0.055);
+          });
+        },
+        // Arpegio ascendente al reagrupar "TE AMO"
+        regroupArpeggio() {
+          [392.0, 493.88, 587.33, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
+            tone(f, 0.85, 0.028, "sine", i * 0.14);
+          });
+        },
+        // Acorde cálido final cuando "TE AMO" se completa
+        finalResolve() {
+          [261.63, 392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            tone(f, 2.2, 0.028, "sine", i * 0.055);
+          });
+        }
+      };
+    })();
+
+    // Aplicar textos y colores
+    document.body.style.background = CONFIG.colors.bg;
+    document.getElementById("scene").style.background = CONFIG.colors.bg;
+    const subtitleEl = document.getElementById("subtitle");
+    subtitleEl.textContent = CONFIG.subtitle;
+    subtitleEl.style.color = CONFIG.colors.subtitle;
+    const biuWordEl = document.getElementById("biu-word");
+    biuWordEl.textContent = CONFIG.shootWord;
+    biuWordEl.style.fill = CONFIG.colors.ink;
+    document.querySelectorAll(".draw-path").forEach((el) => { el.style.stroke = CONFIG.colors.ink; });
+
+    // Matriz EXACTA de 63 mini-corazones (11 cols x 9 filas)
+    const BIG_HEART_MATRIX = [
+      [0, 1, 1, 1, 0, 0, 0, 1, 1, 1, 0], // 6
+      [1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1], // 10
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // 11
+      [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], // 11
+      [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0], // 9
+      [0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0], // 7
+      [0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0], // 5
+      [0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0], // 3
+      [0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]  // 1
+    ];
+
+    const FONT_5X5 = {
+      "A": ["01110","10001","11111","10001","10001"],
+      "B": ["11110","10001","11110","10001","11110"],
+      "C": ["01111","10000","10000","10000","01111"],
+      "D": ["11110","10001","10001","10001","11110"],
+      "E": ["11111","10000","11110","10000","11111"],
+      "F": ["11111","10000","11110","10000","10000"],
+      "G": ["01111","10000","10111","10001","01111"],
+      "H": ["10001","10001","11111","10001","10001"],
+      "I": ["111","010","010","010","111"],
+      "J": ["00111","00010","00010","10010","01100"],
+      "K": ["10001","10010","11100","10010","10001"],
+      "L": ["10000","10000","10000","10000","11111"],
+      "M": ["10001","11011","10101","10001","10001"],
+      "N": ["10001","11001","10101","10011","10001"],
+      "O": ["01110","10001","10001","10001","01110"],
+      "P": ["11110","10001","11110","10000","10000"],
+      "Q": ["01110","10001","10101","10010","01101"],
+      "R": ["11110","10001","11110","10010","10001"],
+      "S": ["01111","10000","01110","00001","11110"],
+      "T": ["11111","00100","00100","00100","00100"],
+      "U": ["10001","10001","10001","10001","01110"],
+      "V": ["10001","10001","10001","01010","00100"],
+      "W": ["10001","10001","10101","11011","10001"],
+      "X": ["10001","01010","00100","01010","10001"],
+      "Y": ["10001","01010","00100","00100","00100"],
+      "Z": ["11111","00010","00100","01000","11111"],
+      "0": ["01110","10011","10101","11001","01110"],
+      "1": ["010","110","010","010","111"],
+      "2": ["01110","10001","00110","01000","11111"],
+      "4": ["10010","10010","11111","00010","00010"],
+      " ": ["00","00","00","00","00"]
+    };
+
+    const HOLLOW_HEART_OUTLINE = [
+      [-2.1, -2.0], [-1.1, -2.0], [1.1, -2.0], [2.1, -2.0],
+      [0.0, -1.2],
+      [-2.8, -1.1], [2.8, -1.1],
+      [-2.6, -0.1], [2.6, -0.1],
+      [-1.9, 0.85], [1.9, 0.85],
+      [-1.0, 1.7],  [1.0, 1.7],
+      [0.0, 2.55]
+    ];
+
+    const canvas = document.getElementById("fx-canvas");
+    const ctx = canvas.getContext("2d");
+    const faceGroup = document.getElementById("face-group");
+    const biuGroup = document.getElementById("biu-group");
+    const biuTrail = document.getElementById("biu-trail");
+    const replayBtn = document.getElementById("replay-btn");
+    const soundBtn = document.getElementById("sound-btn");
+    const startOverlay = document.getElementById("start-overlay");
+    const startBtn = document.getElementById("start-btn");
+    const rotateOverlay = document.getElementById("rotate-overlay");
+    const rotateSkip = document.getElementById("rotate-skip");
+
+    const drawPaths = [
+      { el: document.getElementById("outline-head"),  start: 0.0,  end: 1.45 },
+      { el: document.getElementById("outline-body"),  start: 1.25, end: 2.5  },
+      { el: document.getElementById("outline-arm-l"), start: 2.35, end: 2.75 },
+      { el: document.getElementById("outline-arm-r"), start: 2.6,  end: 3.55 }
+    ].map((item) => {
+      const len = item.el.getTotalLength();
+      item.len = len;
+      item.el.style.strokeDasharray = `${len}`;
+      item.el.style.strokeDashoffset = `${len}`;
+      return item;
+    });
+
+    const trailLen = biuTrail.getTotalLength();
+    biuTrail.style.strokeDasharray = `${trailLen}`;
+    biuTrail.style.strokeDashoffset = `${trailLen}`;
+
+    let W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let userSkippedPortrait = false;
+    let startedOnce = false;
+
+    function isPortraitPhone() {
+      return CONFIG.requireLandscape && !userSkippedPortrait && window.innerHeight > window.innerWidth && window.innerWidth <= 900;
+    }
+
+    function syncOrientationGate() {
+      const needRotate = isPortraitPhone();
+      rotateOverlay.classList.toggle("show", needRotate);
+      if (needRotate) {
+        state.running = false;
+        startOverlay.classList.remove("show");
+      } else if (!startedOnce) {
+        if (CONFIG.showStartButton) {
+          startOverlay.classList.add("show");
+        } else {
+          startedOnce = true;
+          resetAnimation(true);
+        }
+      }
+    }
+
+    function resize() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      canvas.style.width = W + "px";
+      canvas.style.height = H + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (state.initialized) recomputeTargets();
+      syncOrientationGate();
+    }
+
+    function drawHeart(x, y, size, color, rot = 0, alpha = 1) {
+      if (size <= 0.2 || alpha <= 0.01) return;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const s = size;
+      ctx.moveTo(0, s * 0.48);
+      ctx.bezierCurveTo(-s * 0.95, -s * 0.06, -s * 1.15, -s * 0.85, -s * 0.5, -s * 0.95);
+      ctx.bezierCurveTo(-s * 0.16, -s * 1.0, 0, -s * 0.65, 0, -s * 0.42);
+      ctx.bezierCurveTo(0, -s * 0.65, s * 0.16, -s * 1.0, s * 0.5, -s * 0.95);
+      ctx.bezierCurveTo(s * 1.15, -s * 0.85, s * 0.95, -s * 0.06, 0, s * 0.48);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+    function easeOutBack(t) {
+      const c1 = 1.70158, c3 = c1 + 1;
+      return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+    }
+
+    function getLayout() {
+      const portrait = W <= 720 && H > W;
+      if (portrait) {
+        return {
+          zoneCx: W * 0.5,
+          bigCy: H * 0.54,
+          bigStep: Math.min(W * 0.072, H * 0.044, 30),
+          textCy: H * 0.56,
+          textMaxW: W * 0.88,
+          hollowCy: H * 0.77,
+          hollowStep: Math.min(W * 0.058, 22)
+        };
+      }
+      // Horizontal ("celular echado" y escritorio) optimizado para alturas compactas
+      const compactH = H <= 480;
+      return {
+        zoneCx: W * 0.65,
+        bigCy: compactH ? H * 0.43 : H * 0.44,
+        bigStep: Math.min(W * 0.036, H * (compactH ? 0.074 : 0.058), 36),
+        textCy: compactH ? H * 0.36 : H * 0.42,
+        textMaxW: W * 0.55,
+        hollowCy: compactH ? H * 0.74 : H * 0.74,
+        hollowStep: Math.min(W * 0.03, H * (compactH ? 0.058 : 0.044), 28)
+      };
+    }
+
+    function getBigHeartPoints() {
+      const L = getLayout();
+      const rows = BIG_HEART_MATRIX.length;
+      const cols = BIG_HEART_MATRIX[0].length;
+      const pts = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          if (!BIG_HEART_MATRIX[r][c]) continue;
+          const x = L.zoneCx + (c - (cols - 1) / 2) * L.bigStep;
+          const y = L.bigCy + (r - (rows - 1) / 2) * L.bigStep * 0.92;
+          const diag = ((cols - 1 - c) * 0.68 + r * 0.92) / (cols * 0.68 + rows * 0.92);
+          pts.push({ x, y, size: L.bigStep * 0.52, delay: diag });
+        }
+      }
+      return pts;
+    }
+
+    function getFinalShapePoints() {
+      const L = getLayout();
+      const text = (CONFIG.finalWord || "TE AMO").toUpperCase();
+      const rows = 5;
+      const colWidths = [];
+      let totalCols = 0;
+      for (let i = 0; i < text.length; i++) {
+        const glyph = FONT_5X5[text[i]] || FONT_5X5[" "];
+        const w = glyph[0].length;
+        colWidths.push({ glyph, w });
+        totalCols += w + (i < text.length - 1 ? 1.55 : 0);
+      }
+      const step = Math.min(L.textMaxW / Math.max(1, totalCols), H * 0.046, 22);
+      let cursorX = L.zoneCx - (totalCols * step) / 2;
+      const topY = L.textCy - ((rows - 1) * step) / 2;
+      const pts = [];
+      colWidths.forEach(({ glyph, w }) => {
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < w; c++) {
+            if (glyph[r][c] === "1") {
+              pts.push({ x: cursorX + c * step + step * 0.5, y: topY + r * step, size: step * 0.52, group: "text" });
+            }
+          }
+        }
+        cursorX += (w + 1.55) * step;
+      });
+      HOLLOW_HEART_OUTLINE.forEach(([nx, ny]) => {
+        pts.push({ x: L.zoneCx + nx * L.hollowStep, y: L.hollowCy + ny * L.hollowStep * 0.88, size: L.hollowStep * 0.5, group: "hollow" });
+      });
+      return pts;
+    }
+
+    function getAmbientPinkPoints(count) {
+      const L = getLayout();
+      const presets = [
+        [-0.42, -0.34], [-0.36, -0.22], [-0.14, -0.38], [-0.08, -0.25],
+        [0.14, -0.36],  [0.29, -0.28],  [0.44, -0.14],  [0.46, 0.06],
+        [0.36, 0.24],   [0.24, 0.36],   [0.42, 0.42],   [-0.38, 0.14],
+        [-0.32, 0.30],  [-0.22, 0.42],  [-0.10, 0.32],  [0.08, 0.34],
+        [0.20, 0.18],   [-0.02, -0.18]
+      ];
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        const [px, py] = presets[i % presets.length];
+        arr.push({
+          x: L.zoneCx + px * (W * 0.58) + (Math.random() - 0.5) * 14,
+          y: H * 0.55 + py * (H * 0.7) + (Math.random() - 0.5) * 14,
+          size: Math.min(H * 0.022, 7 + (i % 4) * 2),
+          color: CONFIG.colors.pinks[i % CONFIG.colors.pinks.length],
+          phase: Math.random() * Math.PI * 2,
+          ampY: 4 + Math.random() * 6,
+          ampX: 3 + Math.random() * 5,
+          baseAlpha: 0.62 + (i % 3) * 0.14
+        });
+      }
+      return arr;
+    }
+
+    const state = {
+      initialized: false,
+      running: false,
+      elapsed: 0,
+      lastFrame: 0,
+      particles: [],
+      ambientPinks: [],
+      lastTickSfx: 0,
+      popStep: 0,
+      smilePlayed: false,
+      biuPlayed: false,
+      subtitleShown: false,
+      subtitleHidden: false,
+      exploded: false,
+      regroupStarted: false,
+      resolvedPlayed: false,
+      replayShown: false
+    };
+
+    function recomputeTargets() {
+      const bigPts = getBigHeartPoints();
+      const finalPts = getFinalShapePoints();
+      state.ambientPinks = getAmbientPinkPoints(18);
+      for (let i = 0; i < state.particles.length; i++) {
+        const p = state.particles[i];
+        if (i < bigPts.length) { p.homeX = bigPts[i].x; p.homeY = bigPts[i].y; p.homeSize = bigPts[i].size; }
+        if (i < finalPts.length) { p.tx = finalPts[i].x; p.ty = finalPts[i].y; p.tsize = finalPts[i].size; p.tgroup = finalPts[i].group; }
+      }
+    }
+
+    function initParticles() {
+      const bigPts = getBigHeartPoints();
+      const finalPts = getFinalShapePoints();
+      const total = Math.max(bigPts.length, finalPts.length);
+      state.particles = [];
+      state.ambientPinks = getAmbientPinkPoints(18);
+      for (let i = 0; i < total; i++) {
+        const hasBig = i < bigPts.length;
+        const bp = hasBig ? bigPts[i] : bigPts[i % bigPts.length];
+        const fp = finalPts[i % finalPts.length];
+        state.particles.push({
+          hasBig,
+          homeX: bp.x, homeY: bp.y, homeSize: bp.size, delay: hasBig ? bp.delay : 0,
+          x: bp.x, y: bp.y, vx: 0, vy: 0, size: 0, rot: 0, vr: 0,
+          burstSize: 12 + Math.random() * 18,
+          burstColor: Math.random() < 0.72
+            ? CONFIG.colors.heartMain
+            : CONFIG.colors.pinks[Math.floor(Math.random() * CONFIG.colors.pinks.length)],
+          color: CONFIG.colors.heartMain,
+          sx: bp.x, sy: bp.y, ssize: bp.size, srot: 0,
+          tx: fp.x, ty: fp.y, tsize: fp.size, tgroup: fp.group,
+          regroupDelay: (i / total) * 0.65
+        });
+      }
+      state.initialized = true;
+    }
+
+    function resetAnimation(autoStart = true) {
+      state.elapsed = 0;
+      state.lastTickSfx = 0;
+      state.popStep = 0;
+      state.smilePlayed = false;
+      state.biuPlayed = false;
+      state.subtitleShown = false;
+      state.subtitleHidden = false;
+      state.exploded = false;
+      state.regroupStarted = false;
+      state.resolvedPlayed = false;
+      state.replayShown = false;
+
+      drawPaths.forEach((d) => { d.el.style.strokeDashoffset = `${d.len}`; });
+      biuTrail.style.strokeDashoffset = `${trailLen}`;
+      faceGroup.classList.remove("visible");
+      biuGroup.classList.remove("visible");
+      subtitleEl.classList.remove("visible");
+      replayBtn.classList.add("hidden");
+
+      initParticles();
+      state.lastFrame = performance.now();
+      state.running = autoStart;
+      if (!autoStart) ctx.clearRect(0, 0, W, H);
+    }
+
+    function tick(now) {
+      const dt = Math.min(0.05, Math.max(0, (now - state.lastFrame) / 1000));
+      state.lastFrame = now;
+      if (state.running) state.elapsed += dt * CONFIG.speed;
+
+      const t = state.elapsed;
+      ctx.clearRect(0, 0, W, H);
+
+      if (state.running) {
+        // Fase 1A: Dibujo progresivo + sutil efecto lápiz
+        drawPaths.forEach((item) => {
+          const p = Math.max(0, Math.min(1, (t - item.start) / (item.end - item.start)));
+          item.el.style.strokeDashoffset = `${item.len * (1 - p)}`;
+        });
+        if (t < 3.45 && t - state.lastTickSfx > 0.24) {
+          state.lastTickSfx = t;
+          SFX.pencilTick();
+        }
+        // Pops suaves mientras aparece el corazón grande
+        if (t >= 1.25 && t <= 3.7 && state.popStep < 8) {
+          const expected = Math.floor(((t - 1.25) / 2.3) * 8);
+          if (expected > state.popStep) {
+            state.popStep = expected;
+            SFX.heartPop(state.popStep / 8);
+          }
+        }
+        if (t >= 3.5 && !state.smilePlayed) {
+          state.smilePlayed = true;
+          faceGroup.classList.add("visible");
+          SFX.smileChime();
+        }
+
+        // Fase 2A: Disparo "biu" + sonido pew-chime
+        if (t >= 4.2) {
+          biuGroup.classList.add("visible");
+          const bp = Math.max(0, Math.min(1, (t - 4.2) / 0.85));
+          biuTrail.style.strokeDashoffset = `${trailLen * (1 - bp)}`;
+          if (!state.biuPlayed) {
+            state.biuPlayed = true;
+            SFX.biuShot();
+          }
+        }
+
+        // Fase 2B: "Feliz Aniversario" + acorde cálido
+        if (t >= 4.4 && !state.subtitleShown) {
+          state.subtitleShown = true;
+          subtitleEl.classList.add("visible");
+          SFX.subtitleChord();
+        }
+        if (t >= 8.2 && !state.subtitleHidden) {
+          state.subtitleHidden = true;
+          subtitleEl.classList.remove("visible");
+        }
+
+        // Fase 3: Explosión + whoosh con campanitas
+        if (t >= 8.2 && !state.exploded) {
+          state.exploded = true;
+          SFX.burst();
+          state.particles.forEach((p) => {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 150 + Math.random() * 420;
+            p.vx = Math.cos(angle) * speed - 65;
+            p.vy = Math.sin(angle) * speed;
+            p.vr = (Math.random() - 0.5) * 6;
+            p.color = p.burstColor;
+            p.size = Math.max(p.homeSize, p.burstSize * (Math.random() < 0.25 ? 1.42 : 0.92));
+          });
+        }
+
+        // Fase 4: Reagrupamiento + arpegio ascendente
+        if (t >= 9.6 && !state.regroupStarted) {
+          state.regroupStarted = true;
+          SFX.regroupArpeggio();
+          state.particles.forEach((p) => {
+            p.sx = p.x; p.sy = p.y; p.ssize = p.size; p.srot = p.rot;
+            p.color = CONFIG.colors.heartMain;
+          });
+        }
+
+        // Acorde final al formarse "TE AMO"
+        if (t >= 11.95 && !state.resolvedPlayed) {
+          state.resolvedPlayed = true;
+          SFX.finalResolve();
+        }
+        if (t >= 12.2 && !state.replayShown) {
+          state.replayShown = true;
+          replayBtn.classList.remove("hidden");
+        }
+
+        const L = getLayout();
+        const breath = t >= 12.0 ? 1 + Math.sin((t - 12.0) * 2.4) * 0.025 : 1;
+
+        for (let i = 0; i < state.particles.length; i++) {
+          const p = state.particles[i];
+          if (t < 8.2) {
+            if (!p.hasBig) continue;
+            const local = (t - (1.2 + p.delay * 2.1)) / 0.55;
+            if (local <= 0) continue;
+            const sc = local < 1 ? easeOutBack(local) : 1;
+            const pulse = t >= 3.9 ? 1 + Math.sin(t * 2.6 + p.delay * 3) * 0.03 : 1;
+            p.x = p.homeX; p.y = p.homeY;
+            p.size = p.homeSize * Math.min(1.18, sc) * pulse;
+            drawHeart(p.x, p.y, p.size, CONFIG.colors.heartMain, 0, 1);
+          } else if (t < 9.6) {
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            p.vx *= Math.pow(0.28, dt); p.vy *= Math.pow(0.28, dt);
+            p.rot += p.vr * dt;
+            if (p.x < 16 || p.x > W - 16) p.vx *= -0.7;
+            if (p.y < 16 || p.y > H - 16) p.vy *= -0.7;
+            drawHeart(p.x, p.y, p.size, p.color, p.rot, 0.96);
+          } else {
+            const rt = Math.max(0, Math.min(1, (t - (9.6 + p.regroupDelay)) / 1.9));
+            const e = easeOutCubic(rt);
+            const arcY = Math.sin(rt * Math.PI) * (i % 2 === 0 ? -30 : 26) * (1 - rt);
+            let px = p.sx + (p.tx - p.sx) * e;
+            let py = p.sy + (p.ty - p.sy) * e + arcY;
+            let ps = p.ssize + (p.tsize - p.ssize) * e;
+            if (t >= 12.0) {
+              const cx = L.zoneCx;
+              const cy = p.tgroup === "hollow" ? L.hollowCy : L.textCy;
+              px = cx + (p.tx - cx) * breath;
+              py = cy + (p.ty - cy) * breath;
+              ps = p.tsize * (p.tgroup === "hollow" ? (1 + Math.sin(t * 3.1) * 0.04) : breath);
+            }
+            p.x = px; p.y = py; p.size = ps;
+            drawHeart(px, py, ps, CONFIG.colors.heartMain, p.srot * (1 - e), 1);
+          }
+        }
+
+        if (t >= 10.6) {
+          const fadeIn = Math.min(1, (t - 10.6) / 1.2);
+          for (let i = 0; i < state.ambientPinks.length; i++) {
+            const a = state.ambientPinks[i];
+            const ax = a.x + Math.sin(t * 0.9 + a.phase) * a.ampX;
+            const ay = a.y + Math.cos(t * 0.8 + a.phase) * a.ampY;
+            const rot = Math.sin(t * 0.7 + a.phase) * 0.25;
+            const alpha = fadeIn * (a.baseAlpha + Math.sin(t * 1.4 + a.phase) * 0.16);
+            drawHeart(ax, ay, a.size, a.color, rot, Math.max(0, Math.min(1, alpha)));
+          }
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    startBtn.addEventListener("click", () => {
+      SFX.unlock();
+      startOverlay.classList.remove("show");
+      startedOnce = true;
+      resetAnimation(true);
+    });
+
+    replayBtn.addEventListener("click", () => {
+      SFX.unlock();
+      resetAnimation(true);
+    });
+
+    soundBtn.addEventListener("click", () => {
+      const on = SFX.toggle();
+      soundBtn.textContent = on ? "Sonido: ON" : "Sonido: OFF";
+    });
+
+    rotateSkip.addEventListener("click", () => {
+      userSkippedPortrait = true;
+      syncOrientationGate();
+    });
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", () => setTimeout(resize, 120));
+    resize();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

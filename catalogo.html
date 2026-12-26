@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Colección 2027 · Tarjetas Febrero</title>
+  <meta name="description" content="Explora las 9 experiencias digitales interactivas de Tarjetas Febrero para San Valentín 2027.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232c0d19'/><path d='M50 76 C30 58 18 46 18 33 C18 24 25 18 33 18 C40 18 46 22 50 28 C54 22 60 18 67 18 C75 18 82 24 82 33 C82 46 70 58 50 76 Z' fill='%23e04c75'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand-link" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.6C6.4 15.8 3 12.6 3 8.8 3 6.2 5 4.2 7.5 4.2c1.6 0 3 .8 4.5 2.4 1.5-1.6 2.9-2.4 4.5-2.4C19 4.2 21 6.2 21 8.8c0 3.8-3.4 7-9 11.8z"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong id="brand-name">Tarjetas Febrero</strong>
+          <span id="brand-edition">San Valentín · 2027</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html" class="active nav-mobile-keep">Colección</a>
+        <a href="index.html#negocios">Para Negocios</a>
+        <a href="crear.html" class="nav-cta">Crear Tarjeta</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" style="padding-bottom:64px;">
+    <section class="catalog-hero">
+      <span class="eyebrow">Colección completa · 10 experiencias</span>
+      <h1>Elige el escenario perfecto</h1>
+      <p>
+        Cada tarjeta cuenta con diseño propio, animaciones exclusivas e interacciones pensadas para
+        disfrutarse desde cualquier celular. Prueba cada experiencia antes de personalizarla.
+      </p>
+    </section>
+
+    <div class="catalog-controls">
+      <div class="filter-pills" id="filter-pills" role="tablist" aria-label="Filtrar por categoría">
+        <button class="filter-btn active" data-filter="all">Todas (10)</button>
+        <button class="filter-btn" data-filter="enamorados">San Valentín</button>
+        <button class="filter-btn" data-filter="cartas">Cartas</button>
+        <button class="filter-btn" data-filter="recuerdos">Recuerdos</button>
+        <button class="filter-btn" data-filter="amistad">Amistad / Detalle</button>
+      </div>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.5" y2="16.5"></line>
+        </svg>
+        <input id="search-input" type="search" placeholder="Buscar experiencia..." aria-label="Buscar experiencia">
+      </div>
+    </div>
+
+    <section class="shop-grid" id="shop-grid" aria-live="polite"></section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong id="footer-brand">Tarjetas Febrero</strong>
+          <span id="footer-copy">© 2027 Tarjetas Febrero. Experiencias digitales con intención.</span>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Inicio</a>
+          <a href="crear.html">Editor de tarjetas</a>
+          <a href="index.html#negocios">Para florerías</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/cards-data.js"></script>
+  <script src="js/decor.js"></script>
+  <script>
+    (function () {
+      const cfg = window.SITE_CONFIG || {};
+      const { CARD_TEMPLATES, getCardThumbnailSvg } = window.CARDS_LIB;
+
+      if (cfg.brandName) {
+        document.getElementById("brand-name").textContent = cfg.brandName;
+        document.getElementById("footer-brand").textContent = cfg.brandName;
+      }
+      if (cfg.brandEdition) document.getElementById("brand-edition").textContent = cfg.brandEdition;
+      if (cfg.copyright) document.getElementById("footer-copy").textContent = cfg.copyright;
+
+      const grid = document.getElementById("shop-grid");
+      const searchInput = document.getElementById("search-input");
+      const filterButtons = Array.from(document.querySelectorAll(".filter-btn"));
+
+      let activeFilter = "all";
+      let query = "";
+
+      function render() {
+        const q = query.trim().toLowerCase();
+        const filtered = CARD_TEMPLATES.filter((t) => {
+          const okCat = activeFilter === "all" || t.categoryKey === activeFilter;
+          const okText =
+            !q ||
+            t.title.toLowerCase().includes(q) ||
+            t.description.toLowerCase().includes(q) ||
+            t.badge.toLowerCase().includes(q) ||
+            t.category.toLowerCase().includes(q);
+          return okCat && okText;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = `
+            <div class="empty-state">
+              <p style="font-family:var(--font-display);font-size:26px;color:var(--ivory);margin:0 0 6px;">Sin resultados</p>
+              <p style="margin:0;">Prueba con otra palabra o selecciona otra categoría.</p>
+            </div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map((card) => `
+          <article class="shop-card">
+            <a class="shop-card-thumb" href="tarjeta.html?tipo=${encodeURIComponent(card.id)}" aria-label="Ver ${card.title}">
+              ${getCardThumbnailSvg(card.id)}
+              <div class="card-badges">
+                <span class="badge-highlight ${card.badgeClass}">${card.badge}</span>
+                <span class="badge-cat">${card.category.split(" / ")[0]}</span>
+              </div>
+            </a>
+            <div class="shop-card-body">
+              <h2 class="shop-card-title">${card.title}</h2>
+              <p class="shop-card-desc">${card.description}</p>
+              <div class="shop-card-feats">
+                ${(card.features || []).map((f) => `<span class="feat-dot">${f}</span>`).join("")}
+              </div>
+              <div class="shop-card-actions">
+                <a class="btn btn-ghost btn-sm" href="tarjeta.html?tipo=${encodeURIComponent(card.id)}">Vista previa</a>
+                <a class="btn btn-primary btn-sm" href="crear.html?tipo=${encodeURIComponent(card.id)}">Personalizar</a>
+              </div>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeFilter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      searchInput.addEventListener("input", () => {
+        query = searchInput.value;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Archivos de referencia locales (no forman parte del proyecto)
+AlexDev _ Software Engineer.html
+AlexDev _ Software Engineer_files/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+node_modules/
+*.log

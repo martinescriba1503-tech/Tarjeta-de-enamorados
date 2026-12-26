@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Editor de Tarjetas · Tarjetas Febrero 2027</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232c0d19'/><path d='M50 76 C30 58 18 46 18 33 C18 24 25 18 33 18 C40 18 46 22 50 28 C54 22 60 18 67 18 C75 18 82 24 82 33 C82 46 70 58 50 76 Z' fill='%23e04c75'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="brand-link" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.6C6.4 15.8 3 12.6 3 8.8 3 6.2 5 4.2 7.5 4.2c1.6 0 3 .8 4.5 2.4 1.5-1.6 2.9-2.4 4.5-2.4C19 4.2 21 6.2 21 8.8c0 3.8-3.4 7-9 11.8z"/></svg>
+        </span>
+        <span class="brand-text">
+          <strong id="brand-name">Tarjetas Febrero</strong>
+          <span>Estudio editor · 2027</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <a href="index.html">Inicio</a>
+        <a href="catalogo.html" class="nav-mobile-keep">Colección</a>
+        <a href="crear.html" class="active nav-cta">Crear Tarjeta</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="editor-head">
+      <span class="eyebrow">Editor guiado · 7 pasos</span>
+      <h1>Diseña tu tarjeta personalizada</h1>
+      <p>Avanza paso a paso o salta a cualquier sección. La vista previa se actualiza al instante.</p>
+    </section>
+
+    <div class="stepper" id="stepper" role="tablist" aria-label="Pasos de personalización"></div>
+
+    <div class="editor-layout">
+      <!-- Panel Editor -->
+      <section class="editor-panel" aria-label="Configuración de la tarjeta">
+        <!-- PASO 1: Plantilla -->
+        <div class="step-pane active" data-step="1">
+          <h2>Paso 1 · Elegir plantilla</h2>
+          <p class="pane-sub">Selecciona una de las 9 experiencias interactivas de la colección 2027.</p>
+          <div class="tpl-select-grid" id="tpl-grid"></div>
+        </div>
+
+        <!-- PASO 2: Nombres -->
+        <div class="step-pane" data-step="2">
+          <h2>Paso 2 · Personalizar nombres</h2>
+          <p class="pane-sub">Define a quién va dedicada, quién firma y el título principal.</p>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="inp-to">Para</label>
+              <input id="inp-to" type="text" maxlength="50" placeholder="Ej: Sofía">
+            </div>
+            <div class="field">
+              <label for="inp-from">De</label>
+              <input id="inp-from" type="text" maxlength="50" placeholder="Ej: Andrés">
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="field">
+              <label for="inp-headline">Título o saludo</label>
+              <input id="inp-headline" type="text" maxlength="70" placeholder="Ej: Para el amor de mi vida">
+            </div>
+            <div class="field">
+              <label for="inp-date">Fecha visible</label>
+              <input id="inp-date" type="text" maxlength="40" placeholder="14 de Febrero, 2027">
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 3: Mensaje -->
+        <div class="step-pane" data-step="3">
+          <h2>Paso 3 · Escribir mensaje</h2>
+          <p class="pane-sub">Redacta tu dedicatoria con tus propias palabras o usa una sugerencia editorial.</p>
+          <div class="field">
+            <label for="inp-message">
+              Dedicatoria
+              <button type="button" class="mini-action" id="btn-inspire">Sugerir texto</button>
+            </label>
+            <textarea id="inp-message" maxlength="600" placeholder="Escribe aquí tu mensaje..."></textarea>
+            <div class="field-hint"><span id="char-count">0</span> / 600 caracteres</div>
+          </div>
+        </div>
+
+        <!-- PASO 4: Colores y detalles -->
+        <div class="step-pane" data-step="4">
+          <h2>Paso 4 · Colores y detalles</h2>
+          <p class="pane-sub">Elige la atmósfera cromática y ajusta los elementos exclusivos de esta plantilla.</p>
+          <div class="field">
+            <label>Paleta de la tarjeta</label>
+            <div class="theme-grid" id="theme-grid"></div>
+          </div>
+          <div class="sub-box" id="extra-fields"></div>
+        </div>
+
+        <!-- PASO 5: Fotografías -->
+        <div class="step-pane" data-step="5">
+          <h2>Paso 5 · Agregar fotografías</h2>
+          <p class="pane-sub" id="photos-sub">Añade enlaces de imagen para integrar tus recuerdos en la tarjeta.</p>
+          <div id="photos-container"></div>
+        </div>
+
+        <!-- PASO 6: Música -->
+        <div class="step-pane" data-step="6">
+          <h2>Paso 6 · Elegir música</h2>
+          <p class="pane-sub">Melodías ligeras sintetizadas al instante, sin descargas ni archivos pesados.</p>
+          <div class="music-grid" id="music-grid"></div>
+          <div style="margin-top:14px;">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-test-music">Escuchar muestra</button>
+          </div>
+        </div>
+
+        <!-- PASO 7: Visualizar y generar enlace -->
+        <div class="step-pane" data-step="7">
+          <h2>Paso 7 · Visualizar y generar enlace</h2>
+          <p class="pane-sub">Revisa tu tarjeta y genera un enlace listo para compartir o convertir en código QR.</p>
+
+          <div class="sub-box" style="margin-top:0;margin-bottom:16px;">
+            <div class="sub-box-title">Identidad de florería o negocio (opcional)</div>
+            <div class="form-row-2">
+              <div class="field">
+                <label for="inp-biz-name">Nombre del negocio</label>
+                <input id="inp-biz-name" type="text" maxlength="50" placeholder="Ej: Maison Rose Florería">
+              </div>
+              <div class="field">
+                <label for="inp-biz-tag">Subtítulo breve</label>
+                <input id="inp-biz-tag" type="text" maxlength="50" placeholder="Ej: Con tu ramo especial">
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="field" style="margin-bottom:0;">
+                <label for="inp-biz-logo">Logotipo (URL opcional)</label>
+                <input id="inp-biz-logo" type="url" placeholder="https://.../logo.png">
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="inp-biz-url">Sitio o Instagram (opcional)</label>
+                <input id="inp-biz-url" type="url" placeholder="https://instagram.com/...">
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="btn-generate" style="flex:1;min-width:200px;">
+              Generar enlace definitivo
+            </button>
+            <a class="btn btn-ghost" id="btn-open-full" href="tarjeta.html" target="_blank" rel="noopener">
+              Abrir vista completa
+            </a>
+          </div>
+
+          <div class="share-result" id="share-result">
+            <strong style="color:var(--champagne-soft);font-size:13.5px;">Enlace listo para entregar</strong>
+            <div class="share-url-row">
+              <input id="share-url" type="text" readonly aria-label="Enlace generado">
+              <button type="button" class="btn btn-champagne btn-sm" id="btn-copy">Copiar</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a class="btn btn-whatsapp btn-sm" id="btn-wa" href="#" target="_blank" rel="noopener" style="flex:1;">Enviar por WhatsApp</a>
+              <a class="btn btn-ghost btn-sm" id="btn-open-share" href="#" target="_blank" rel="noopener">Probar enlace</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navegación entre pasos -->
+        <div class="pane-nav">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-prev">Anterior</button>
+          <span style="font-size:12px;color:var(--text-subtle);" id="step-indicator">Paso 1 de 7</span>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-next">Siguiente</button>
+        </div>
+      </section>
+
+      <!-- Vista Previa en Vivo -->
+      <aside class="preview-sticky" id="preview-anchor" aria-label="Vista previa en vivo">
+        <div class="preview-device">
+          <div class="preview-topbar">
+            <div class="preview-dots"><span></span><span></span><span></span></div>
+            <span id="preview-label">Árbol del Amor</span>
+            <div class="preview-mode-switch">
+              <button type="button" class="active" id="mode-mobile">Móvil</button>
+              <button type="button" id="mode-full">Amplio</button>
+            </div>
+          </div>
+          <div class="preview-iframe-wrap mobile-frame" id="preview-wrap">
+            <iframe id="preview-iframe" class="preview-iframe" title="Vista previa interactiva de la tarjeta"></iframe>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:10px;">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reload-preview">Recargar animación</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <a href="#preview-anchor" class="btn btn-champagne btn-sm mobile-preview-fab">Ver previa</a>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <strong id="footer-brand">Tarjetas Febrero</strong>
+          <span id="footer-copy">© 2027 Tarjetas Febrero. Experiencias digitales con intención.</span>
+        </div>
+        <div class="footer-links">
+          <a href="index.html">Inicio</a>
+          <a href="catalogo.html">Colección</a>
+          <a href="index.html#negocios">Para florerías</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/cards-data.js"></script>
+  <script src="js/decor.js"></script>
+  <script>
+    (function () {
+      const cfg = window.SITE_CONFIG || {};
+      const { CARD_TEMPLATES, CARD_THEMES, ROMANTIC_QUOTES, getTemplateById, getCardThumbnailSvg, encodeCardData } = window.CARDS_LIB;
+      const tracks = window.MUSIC_LIB ? window.MUSIC_LIB.TRACK_LIST : [];
+      const previewPlayer = window.MUSIC_LIB ? window.MUSIC_LIB.createPlayer("none") : null;
+
+      if (cfg.brandName) {
+        document.getElementById("brand-name").textContent = cfg.brandName;
+        document.getElementById("footer-brand").textContent = cfg.brandName;
+      }
+      if (cfg.copyright) document.getElementById("footer-copy").textContent = cfg.copyright;
+
+      const STEPS = [
+        { n: 1, label: "Plantilla" },
+        { n: 2, label: "Nombres" },
+        { n: 3, label: "Mensaje" },
+        { n: 4, label: "Detalles" },
+        { n: 5, label: "Fotos" },
+        { n: 6, label: "Música" },
+        { n: 7, label: "Enlace" }
+      ];
+
+      const params = new URLSearchParams(window.location.search);
+      let currentTemplate = getTemplateById(params.get("tipo") || CARD_TEMPLATES[0].id);
+      let currentTheme = currentTemplate.defaults.theme || "crema";
+      let currentMusic = currentTemplate.defaultMusic || "none";
+      let currentStep = 1;
+      let quoteIdx = 0;
+      let photoUrls = [];
+
+      const stepperEl = document.getElementById("stepper");
+      const tplGridEl = document.getElementById("tpl-grid");
+      const themeGridEl = document.getElementById("theme-grid");
+      const extraBox = document.getElementById("extra-fields");
+      const photosContainer = document.getElementById("photos-container");
+      const photosSub = document.getElementById("photos-sub");
+      const musicGridEl = document.getElementById("music-grid");
+      const iframe = document.getElementById("preview-iframe");
+      const previewLabel = document.getElementById("preview-label");
+      const stepIndicator = document.getElementById("step-indicator");
+      const btnPrev = document.getElementById("btn-prev");
+      const btnNext = document.getElementById("btn-next");
+
+      const inpTo = document.getElementById("inp-to");
+      const inpFrom = document.getElementById("inp-from");
+      const inpHeadline = document.getElementById("inp-headline");
+      const inpDate = document.getElementById("inp-date");
+      const inpMessage = document.getElementById("inp-message");
+      const charCount = document.getElementById("char-count");
+
+      const inpBizName = document.getElementById("inp-biz-name");
+      const inpBizTag = document.getElementById("inp-biz-tag");
+      const inpBizLogo = document.getElementById("inp-biz-logo");
+      const inpBizUrl = document.getElementById("inp-biz-url");
+
+      // Precargar marca de negocio desde config si estuviera activa
+      if (cfg.business && cfg.business.enabled) {
+        inpBizName.value = cfg.business.name || "";
+        inpBizTag.value = cfg.business.tagline || "";
+        inpBizLogo.value = cfg.business.logoUrl || "";
+        inpBizUrl.value = cfg.business.storeUrl || "";
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderStepper() {
+        stepperEl.innerHTML = STEPS.map((s) => `
+          <button type="button" class="step-pill ${s.n === currentStep ? "active" : s.n < currentStep ? "done" : ""}" data-step="${s.n}">
+            <span class="s-idx">${s.n < currentStep ? "✓" : s.n}</span>
+            ${s.label}
+          </button>
+        `).join("");
+        stepperEl.querySelectorAll(".step-pill").forEach((b) => {
+          b.addEventListener("click", () => goToStep(Number(b.dataset.step)));
+        });
+      }
+
+      function goToStep(n) {
+        currentStep = Math.max(1, Math.min(STEPS.length, n));
+        document.querySelectorAll(".step-pane").forEach((p) => {
+          p.classList.toggle("active", Number(p.dataset.step) === currentStep);
+        });
+        renderStepper();
+        stepIndicator.textContent = `Paso ${currentStep} de ${STEPS.length}`;
+        btnPrev.disabled = currentStep === 1;
+        btnPrev.style.opacity = currentStep === 1 ? "0.4" : "1";
+        btnNext.style.display = currentStep === STEPS.length ? "none" : "inline-flex";
+      }
+
+      function renderTemplates() {
+        tplGridEl.innerHTML = CARD_TEMPLATES.map((t) => `
+          <button type="button" class="tpl-choice ${t.id === currentTemplate.id ? "active" : ""}" data-id="${t.id}">
+            <div class="tpl-choice-thumb">${getCardThumbnailSvg(t.id)}</div>
+            <strong>${t.title}</strong>
+            <span>${t.badge}</span>
+          </button>
+        `).join("");
+        tplGridEl.querySelectorAll(".tpl-choice").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentTemplate = getTemplateById(btn.dataset.id);
+            currentTheme = currentTemplate.defaults.theme || "crema";
+            currentMusic = currentTemplate.defaultMusic || "none";
+            photoUrls = [];
+            applyDefaults();
+            renderTemplates();
+            renderThemes();
+            renderExtras();
+            renderPhotos();
+            renderMusic();
+            updatePreview();
+          });
+        });
+      }
+
+      function renderThemes() {
+        themeGridEl.innerHTML = Object.values(CARD_THEMES).map((th) => `
+          <button type="button" class="theme-option ${th.id === currentTheme ? "active" : ""}" data-theme="${th.id}">
+            <span class="dot" style="background:${th.swatch};"></span>
+            <span>${th.name}</span>
+          </button>
+        `).join("");
+        themeGridEl.querySelectorAll(".theme-option").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentTheme = btn.dataset.theme;
+            renderThemes();
+            schedulePreview();
+          });
+        });
+      }
+
+      function renderExtras() {
+        const d = currentTemplate.defaults;
+        const id = currentTemplate.id;
+        let html = "";
+        if (id === "biu-te-amo") {
+          html = `
+            <div class="sub-box-title">Textos de la animación «biu · TE AMO»</div>
+            <div class="form-row-2">
+              <div class="field" style="margin-bottom:0;">
+                <label for="inp-final-word">Palabra final (matriz)</label>
+                <input id="inp-final-word" type="text" maxlength="12" value="${esc(d.finalWord || "TE AMO")}">
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="inp-shoot-word">Palabra del disparo</label>
+                <input id="inp-shoot-word" type="text" maxlength="8" value="${esc(d.shootWord || "biu")}">
+              </div>
+            </div>
+            <div class="field-hint">El «Título o saludo» del Paso 2 aparece debajo del corazón grande como subtítulo serif (ej. Feliz Aniversario).</div>`;
+        } else if (id === "arbol-amor") {
+          html = `
+            <div class="sub-box-title">Contador del Árbol del Amor</div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="inp-start-date">Fecha de inicio de la historia</label>
+              <input id="inp-start-date" type="date" value="${esc(d.startDate || "2025-12-25")}">
+              <div class="field-hint">Calcula días, horas, minutos y segundos reales en la tarjeta.</div>
+            </div>`;
+        } else if (id === "carta-san-valentin") {
+          html = `
+            <div class="sub-box-title">Detalle editorial</div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="inp-postscript">Posdata (P.D.)</label>
+              <input id="inp-postscript" type="text" maxlength="110" value="${esc(d.postscript || "")}">
+            </div>`;
+        } else if (id === "esfera-amor" || id === "polaroid-recuerdos") {
+          html = `
+            <div class="sub-box-title">${id === "esfera-amor" ? "Recuerdos dentro de la esfera" : "Notas de cada Polaroid"}</div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="inp-extra-list">Una línea por recuerdo ${id === "polaroid-recuerdos" ? "(Título — Nota trasera)" : ""}</label>
+              <textarea id="inp-extra-list" style="min-height:96px;">${esc((d.memories || []).join("\n"))}</textarea>
+            </div>`;
+        } else if (id === "ser-mi-valentin") {
+          html = `
+            <div class="sub-box-title">Pase de cita confirmada</div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="inp-yes-reply">Mensaje al aceptar</label>
+              <input id="inp-yes-reply" type="text" maxlength="180" value="${esc(d.yesReply || "")}">
+            </div>`;
+        } else if (id === "calendario-14") {
+          html = `
+            <div class="sub-box-title">14 razones de febrero</div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="inp-extra-list">Un mensaje por línea (días 1 al 14)</label>
+              <textarea id="inp-extra-list" style="min-height:130px;">${esc((d.notes || []).join("\n"))}</textarea>
+            </div>`;
+        } else if (id === "cajita-musical") {
+          html = `
+            <div class="sub-box-title">Etiqueta del disco</div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="inp-song-title">Nombre de la pieza o dedicatoria</label>
+              <input id="inp-song-title" type="text" maxlength="60" value="${esc(d.songTitle || "")}">
+            </div>`;
+        } else if (id === "cuponera-amor") {
+          html = `
+            <div class="sub-box-title">Vales del talonario</div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="inp-extra-list">Un cupón por línea (máximo 8)</label>
+              <textarea id="inp-extra-list" style="min-height:110px;">${esc((d.coupons || []).join("\n"))}</textarea>
+            </div>`;
+        } else {
+          html = `<div class="sub-box-title">Detalles</div><p style="margin:0;font-size:13px;color:var(--text-muted);">Esta plantilla no requiere campos adicionales.</p>`;
+        }
+        extraBox.innerHTML = html;
+        extraBox.querySelectorAll("input, textarea").forEach((el) => el.addEventListener("input", schedulePreview));
+      }
+
+      function renderPhotos() {
+        if (!currentTemplate.supportsPhotos) {
+          photosSub.textContent = "Esta experiencia utiliza únicamente ilustración y tipografía editorial.";
+          photosContainer.innerHTML = `<div class="photo-warning">La plantilla <strong>${esc(currentTemplate.title)}</strong> está diseñada sin fotografías. Puedes continuar al paso de música.</div>`;
+          return;
+        }
+        const max = currentTemplate.maxPhotos || 1;
+        photosSub.textContent = max > 1
+          ? `Agrega hasta ${max} fotografías para tu álbum Polaroid.`
+          : "Opcional: añade una fotografía destacada para acompañar tu mensaje.";
+
+        let html = `<div class="photo-warning">Para que el enlace siga siendo corto y funcione en cualquier celular sin servidor, recomendamos pegar URLs directas (<code>https://...</code>). Si dejas los campos vacíos, la tarjeta luce su arte editorial.</div>`;
+        for (let i = 0; i < max; i++) {
+          html += `
+            <div class="field">
+              <label for="inp-photo-${i}">Fotografía ${max > 1 ? `0${i + 1}` : "destacada"} (URL opcional)</label>
+              <input id="inp-photo-${i}" class="photo-url-input" data-idx="${i}" type="url" value="${esc(photoUrls[i] || "")}" placeholder="https://ejemplo.com/nuestra-foto.jpg">
+            </div>`;
+        }
+        photosContainer.innerHTML = html;
+        photosContainer.querySelectorAll(".photo-url-input").forEach((el) => {
+          el.addEventListener("input", () => {
+            photoUrls[Number(el.dataset.idx)] = el.value.trim();
+            schedulePreview();
+          });
+        });
+      }
+
+      function renderMusic() {
+        musicGridEl.innerHTML = tracks.map((tr) => `
+          <button type="button" class="music-option ${tr.id === currentMusic ? "active" : ""}" data-track="${tr.id}">
+            <strong>${esc(tr.name)}</strong>
+            <span>${esc(tr.mood)}</span>
+          </button>
+        `).join("");
+        musicGridEl.querySelectorAll(".music-option").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            currentMusic = btn.dataset.track;
+            if (previewPlayer) {
+              previewPlayer.stop();
+              document.getElementById("btn-test-music").textContent = "Escuchar muestra";
+            }
+            renderMusic();
+            schedulePreview();
+          });
+        });
+      }
+
+      function applyDefaults() {
+        const d = currentTemplate.defaults;
+        inpTo.value = d.to || "";
+        inpFrom.value = d.from || "";
+        inpHeadline.value = d.headline || "";
+        inpDate.value = d.date || "14 de Febrero, 2027";
+        inpMessage.value = d.message || "";
+        charCount.textContent = String(inpMessage.value.length);
+      }
+
+      function collectPayload() {
+        const payload = {
+          tipo: currentTemplate.id,
+          theme: currentTheme,
+          music: currentMusic,
+          to: inpTo.value.trim() || currentTemplate.defaults.to,
+          from: inpFrom.value.trim() || currentTemplate.defaults.from,
+          headline: inpHeadline.value.trim() || currentTemplate.defaults.headline,
+          date: inpDate.value.trim() || currentTemplate.defaults.date,
+          message: inpMessage.value.trim() || currentTemplate.defaults.message
+        };
+
+        const validPhotos = photoUrls.filter((u) => /^https?:\/\//i.test(u));
+        if (validPhotos.length) payload.photos = validPhotos;
+
+        const startDateEl = document.getElementById("inp-start-date");
+        const postEl = document.getElementById("inp-postscript");
+        const yesEl = document.getElementById("inp-yes-reply");
+        const songEl = document.getElementById("inp-song-title");
+        const finalWordEl = document.getElementById("inp-final-word");
+        const shootWordEl = document.getElementById("inp-shoot-word");
+        const listEl = document.getElementById("inp-extra-list");
+
+        if (currentTemplate.id === "biu-te-amo") {
+          if (finalWordEl) payload.finalWord = finalWordEl.value.trim() || "TE AMO";
+          if (shootWordEl) payload.shootWord = shootWordEl.value.trim() || "biu";
+        }
+        if (currentTemplate.id === "arbol-amor" && startDateEl) payload.startDate = startDateEl.value || currentTemplate.defaults.startDate;
+        if (currentTemplate.id === "carta-san-valentin" && postEl) payload.postscript = postEl.value.trim();
+        if (currentTemplate.id === "ser-mi-valentin" && yesEl) payload.yesReply = yesEl.value.trim();
+        if (currentTemplate.id === "cajita-musical" && songEl) payload.songTitle = songEl.value.trim();
+        if (listEl) {
+          const items = listEl.value.split("\n").map((s) => s.trim()).filter(Boolean);
+          if (currentTemplate.id === "esfera-amor" || currentTemplate.id === "polaroid-recuerdos") {
+            if (items.length) payload.memories = items.slice(0, 6);
+          } else if (currentTemplate.id === "calendario-14") {
+            if (items.length) payload.notes = items.slice(0, 14);
+          } else if (currentTemplate.id === "cuponera-amor") {
+            if (items.length) payload.coupons = items.slice(0, 8);
+          }
+        }
+
+        const bizName = inpBizName.value.trim();
+        if (bizName) {
+          payload.biz = {
+            name: bizName,
+            tagline: inpBizTag.value.trim(),
+            logo: inpBizLogo.value.trim(),
+            storeUrl: inpBizUrl.value.trim()
+          };
+        }
+        return payload;
+      }
+
+      let previewTimer = null;
+      function schedulePreview() {
+        clearTimeout(previewTimer);
+        previewTimer = setTimeout(updatePreview, 240);
+      }
+
+      function updatePreview() {
+        const payload = collectPayload();
+        const rel = `tarjeta.html?d=${encodeCardData(payload)}`;
+        iframe.src = rel + "&embed=1";
+        document.getElementById("btn-open-full").href = rel;
+        previewLabel.textContent = currentTemplate.title;
+      }
+
+      // Listeners
+      [inpTo, inpFrom, inpHeadline, inpDate, inpMessage, inpBizName, inpBizTag, inpBizLogo, inpBizUrl].forEach((el) => {
+        el.addEventListener("input", () => {
+          if (el === inpMessage) charCount.textContent = String(inpMessage.value.length);
+          schedulePreview();
+        });
+      });
+
+      document.getElementById("btn-inspire").addEventListener("click", () => {
+        inpMessage.value = ROMANTIC_QUOTES[quoteIdx % ROMANTIC_QUOTES.length];
+        quoteIdx++;
+        charCount.textContent = String(inpMessage.value.length);
+        updatePreview();
+        window.showToast("Texto sugerido aplicado");
+      });
+
+      document.getElementById("btn-test-music").addEventListener("click", (e) => {
+        if (!previewPlayer) return;
+        if (currentMusic === "none") {
+          window.showToast("Elige una melodía para escucharla");
+          return;
+        }
+        const nowPlaying = previewPlayer.toggle(currentMusic);
+        e.currentTarget.textContent = nowPlaying ? "Pausar muestra" : "Escuchar muestra";
+      });
+
+      btnPrev.addEventListener("click", () => goToStep(currentStep - 1));
+      btnNext.addEventListener("click", () => goToStep(currentStep + 1));
+
+      document.getElementById("mode-mobile").addEventListener("click", (e) => {
+        document.getElementById("preview-wrap").classList.add("mobile-frame");
+        e.currentTarget.classList.add("active");
+        document.getElementById("mode-full").classList.remove("active");
+      });
+      document.getElementById("mode-full").addEventListener("click", (e) => {
+        document.getElementById("preview-wrap").classList.remove("mobile-frame");
+        e.currentTarget.classList.add("active");
+        document.getElementById("mode-mobile").classList.remove("active");
+      });
+      document.getElementById("btn-reload-preview").addEventListener("click", updatePreview);
+
+      document.getElementById("btn-generate").addEventListener("click", () => {
+        const payload = collectPayload();
+        const rel = `tarjeta.html?d=${encodeCardData(payload)}`;
+        const abs = new URL(rel, window.location.href).href;
+        document.getElementById("share-url").value = abs;
+        document.getElementById("btn-open-share").href = rel;
+        document.getElementById("btn-wa").href =
+          `https://wa.me/?text=${encodeURIComponent(`Preparé una tarjeta especial de San Valentín para ti.\nÁbrela aquí: ${abs}`)}`;
+        document.getElementById("share-result").classList.add("visible");
+        window.showToast("Enlace personalizado generado");
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", async () => {
+        const input = document.getElementById("share-url");
+        try {
+          await navigator.clipboard.writeText(input.value);
+        } catch {
+          input.select();
+          document.execCommand("copy");
+        }
+        window.showToast("Enlace copiado al portapapeles");
+      });
+
+      // Init
+      applyDefaults();
+      renderTemplates();
+      renderThemes();
+      renderExtras();
+      renderPhotos();
+      renderMusic();
+      goToStep(1);
+      updatePreview();
+    })();
+  </script>
+</body>
+</html>
