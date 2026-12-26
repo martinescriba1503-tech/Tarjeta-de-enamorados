@@ -1,0 +1,18 @@
+{
+  "name": "Tarjetas Febrero",
+  "short_name": "Tarjetas",
+  "description": "Tarjetas digitales interactivas de San Valentín",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#FFFCFA",
+  "theme_color": "#c7355c",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='%232c0d19'/><path d='M96 146 C58 112 34 88 34 62 C34 45 47 34 63 34 C76 34 88 42 96 54 C104 42 116 34 129 34 C145 34 158 45 158 62 C158 88 134 112 96 146 Z' fill='%23e04c75'/></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

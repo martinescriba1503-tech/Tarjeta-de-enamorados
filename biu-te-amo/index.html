@@ -6,6 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="../manifest.webmanifest">
   <title>biu · TE AMO</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -372,6 +373,7 @@
 
     <!-- Controles discretos -->
     <div class="ctrl-bar">
+      <button type="button" class="pill-btn hidden" id="fs-btn" aria-label="Pantalla completa">Pantalla completa</button>
       <button type="button" class="pill-btn" id="sound-btn" aria-label="Activar o silenciar sonido">Sonido: ON</button>
       <button type="button" class="pill-btn hidden" id="replay-btn">Repetir</button>
     </div>
@@ -606,6 +608,7 @@
     const biuTrail = document.getElementById("biu-trail");
     const replayBtn = document.getElementById("replay-btn");
     const soundBtn = document.getElementById("sound-btn");
+    const fsBtn = document.getElementById("fs-btn");
     const startOverlay = document.getElementById("start-overlay");
     const startBtn = document.getElementById("start-btn");
     const rotateOverlay = document.getElementById("rotate-overlay");
@@ -1018,11 +1021,54 @@
       requestAnimationFrame(tick);
     }
 
+    function enterFullscreenAndLandscape() {
+      const rootEl = document.documentElement;
+      const req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+      if (!req) return;
+      try {
+        const res = req.call(rootEl);
+        if (res && typeof res.then === "function") {
+          res.then(() => {
+            if (screen.orientation && screen.orientation.lock) {
+              screen.orientation.lock("landscape").catch(() => {});
+            }
+          }).catch(() => {});
+        } else if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock("landscape").catch(() => {});
+        }
+      } catch {}
+    }
+
+    function syncFsButton() {
+      const supported = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+      if (!supported || isEmbed) {
+        fsBtn.classList.add("hidden");
+        return;
+      }
+      fsBtn.classList.remove("hidden");
+      const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.textContent = inFs ? "Salir" : "Pantalla completa";
+    }
+
+    document.addEventListener("fullscreenchange", syncFsButton);
+    document.addEventListener("webkitfullscreenchange", syncFsButton);
+    fsBtn.addEventListener("click", () => {
+      const inFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (inFs) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) exit.call(document).catch(() => {});
+      } else {
+        enterFullscreenAndLandscape();
+      }
+    });
+
     startBtn.addEventListener("click", () => {
       SFX.unlock();
+      if (!isEmbed) enterFullscreenAndLandscape();
       startOverlay.classList.remove("show");
       startedOnce = true;
       resetAnimation(true);
+      syncFsButton();
     });
 
     replayBtn.addEventListener("click", () => {
@@ -1043,6 +1089,7 @@
     window.addEventListener("resize", resize);
     window.addEventListener("orientationchange", () => setTimeout(resize, 120));
     resize();
+    syncFsButton();
     requestAnimationFrame(tick);
   </script>
 </body>
