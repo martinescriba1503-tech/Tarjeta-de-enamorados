@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Una tarjeta especial para ti</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232c0d19'/><path d='M50 76 C30 58 18 46 18 33 C18 24 25 18 33 18 C40 18 46 22 50 28 C54 22 60 18 67 18 C75 18 82 24 82 33 C82 46 70 58 50 76 Z' fill='%23e04c75'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -87,7 +90,8 @@
       box-shadow: 0 4px 14px rgba(80, 30, 40, 0.1);
     }
     body.is-light .corner-btn.active { color: #b51748; border-color: #b51748; }
-    body.embed-mode .corner-bar { display: none; }
+    body.embed-mode .corner-bar,
+    body.shared-mode .corner-bar { display: none !important; }
 
     /* Botón música minimal en modo embed también accesible */
     .music-fab {
@@ -1556,7 +1560,9 @@
       const { CARD_THEMES, getTemplateById, decodeCardData } = window.CARDS_LIB;
       const params = new URLSearchParams(window.location.search);
       const isEmbed = params.get("embed") === "1";
+      const isShared = !!window.__PRESET_CARD__ || !!params.get("d") || params.get("solo") === "1";
       if (isEmbed) document.body.classList.add("embed-mode");
+      if (isShared) document.body.classList.add("shared-mode");
 
       const decoded = window.__PRESET_CARD__ || decodeCardData(params.get("d"));
       const tipo = (decoded && decoded.tipo) || params.get("tipo") || "arbol-amor";
@@ -1592,7 +1598,7 @@
       function syncMusicFab() {
         if (!musicPlayer) return;
         const tr = musicPlayer.getTrack();
-        if (tr.id === "none" || template.id === "cajita-musical") {
+        if (tr.id === "none" || template.id === "cajita-musical" || template.id === "biu-te-amo" || template.id === "arbol-amor") {
           musicFab.classList.remove("visible");
           return;
         }

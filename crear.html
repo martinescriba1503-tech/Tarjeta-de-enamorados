@@ -590,38 +590,89 @@
           : "No se pudo cargar la librería QR (revisa conexión)";
       }
 
-      async function buildStandaloneHtml(payload) {
+      // Precargar plantillas en memoria para descarga síncrona (evita bloqueos en Safari/iOS)
+      const htmlCache = { biu: "", tarjeta: "", music: "", data: "" };
+      function preloadSources() {
+        const files = [
+          ["biu", "./biu-te-amo/index.html"],
+          ["tarjeta", "./tarjeta.html"],
+          ["music", "./js/music.js"],
+          ["data", "./js/cards-data.js"]
+        ];
+        files.forEach(([key, path]) => {
+          fetch(path, { cache: "no-store" })
+            .then((r) => (r.ok ? r.text() : ""))
+            .then((txt) => { if (txt) htmlCache[key] = txt; })
+            .catch(() => {});
+        });
+      }
+      preloadSources();
+
+      function compileStandaloneHtmlFromCache(payload) {
         if (payload.tipo === "biu-te-amo") {
-          const resp = await fetch("biu-te-amo/index.html");
-          let html = await resp.text();
+          if (!htmlCache.biu) return null;
           const safeSub = JSON.stringify(payload.headline || "Feliz Aniversario");
           const safeWord = JSON.stringify(payload.finalWord || "TE AMO");
           const safeShoot = JSON.stringify(payload.shootWord || "biu");
-          html = html
-            .replace(/subtitle:\s*"[^"]*"/, `subtitle: ${safeSub}`)
-            .replace(/finalWord:\s*"[^"]*"/, `finalWord: ${safeWord}`)
-            .replace(/shootWord:\s*"[^"]*"/, `shootWord: ${safeShoot}`);
-          return html;
+          return htmlCache.biu
+            .replace(/subtitle:\s*"[^"]*"/, () => `subtitle: ${safeSub}`)
+            .replace(/finalWord:\s*"[^"]*"/, () => `finalWord: ${safeWord}`)
+            .replace(/shootWord:\s*"[^"]*"/, () => `shootWord: ${safeShoot}`);
         }
-
-        const [tplResp, musicResp, dataResp] = await Promise.all([
-          fetch("tarjeta.html"),
-          fetch("js/music.js"),
-          fetch("js/cards-data.js")
-        ]);
-        let html = await tplResp.text();
-        const musicJs = await musicResp.text();
-        const dataJs = await dataResp.text();
+        if (!htmlCache.tarjeta || !htmlCache.music || !htmlCache.data) return null;
         const presetJson = JSON.stringify(payload).replace(/</g, "\\u003c");
+        const safeMusic = htmlCache.music.replace(/<\/script/gi, "<\\/script");
+        const safeData = htmlCache.data.replace(/<\/script/gi, "<\\/script");
         const inlined =
           `<script>window.__PRESET_CARD__ = ${presetJson};<\/script>\n` +
-          `<script>${musicJs}<\/script>\n` +
-          `<script>${dataJs}<\/script>`;
-        html = html.replace(
+          `<script>${safeMusic}<\/script>\n` +
+          `<script>${safeData}<\/script>`;
+        return htmlCache.tarjeta.replace(
           /<script src="js\/music\.js"><\/script>\s*<script src="js\/cards-data\.js"><\/script>/,
           () => inlined
         );
-        return html;
+      }
+
+      async function buildStandaloneHtml(payload) {
+        const cached = compileStandaloneHtmlFromCache(payload);
+        if (cached) return cached;
+
+        if (payload.tipo === "biu-te-amo") {
+          const r = await fetch("./biu-te-amo/index.html", { cache: "no-store" });
+          if (!r.ok) throw new Error(`HTTP ${r.status} en biu-te-amo/index.html`);
+          htmlCache.biu = await r.text();
+        } else {
+          const [tr, mr, dr] = await Promise.all([
+            fetch("./tarjeta.html", { cache: "no-store" }),
+            fetch("./js/music.js", { cache: "no-store" }),
+            fetch("./js/cards-data.js", { cache: "no-store" })
+          ]);
+          if (!tr.ok || !mr.ok || !dr.ok) {
+            throw new Error(`No se pudieron cargar archivos (${tr.status}/${mr.status}/${dr.status})`);
+          }
+          htmlCache.tarjeta = await tr.text();
+          htmlCache.music = await mr.text();
+          htmlCache.data = await dr.text();
+        }
+        const built = compileStandaloneHtmlFromCache(payload);
+        if (!built) throw new Error("No se pudo compilar el archivo HTML");
+        return built;
+      }
+
+      function triggerBlobDownload(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = objUrl;
+        a.download = filename;
+        a.rel = "noopener";
+        a.style.display = "none";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          a.remove();
+          URL.revokeObjectURL(objUrl);
+        }, 5000);
       }
 
       let previewTimer = null;
@@ -701,7 +752,10 @@
         const a = document.createElement("a");
         a.href = off.toDataURL("image/png");
         a.download = `qr-${slugify(collectPayload().to)}.png`;
+        a.style.display = "none";
+        document.body.appendChild(a);
         a.click();
+        setTimeout(() => a.remove(), 1500);
         window.showToast("QR descargado en PNG");
       });
 
@@ -765,33 +819,38 @@
         const a = document.createElement("a");
         a.href = c.toDataURL("image/png");
         a.download = `tarjeta-qr-${slugify(payload.to)}.png`;
+        a.style.display = "none";
+        document.body.appendChild(a);
         a.click();
+        setTimeout(() => a.remove(), 1500);
         window.showToast("Tarjeta imprimible con QR descargada");
       });
 
-      // Descargar archivo HTML independiente
+      // Descargar archivo HTML independiente (síncrono si ya está en caché)
       document.getElementById("btn-download-html").addEventListener("click", async () => {
+        const payload = collectPayload();
+        const filename = `tarjeta-${slugify(payload.to)}.html`;
+        const syncHtml = compileStandaloneHtmlFromCache(payload);
+        if (syncHtml) {
+          triggerBlobDownload(syncHtml, filename, "text/html;charset=utf-8");
+          window.showToast("Archivo HTML descargado");
+          return;
+        }
         try {
-          const payload = collectPayload();
           const html = await buildStandaloneHtml(payload);
-          const blob = new Blob([html], { type: "text/html;charset=utf-8" });
-          const objUrl = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = objUrl;
-          a.download = `tarjeta-${slugify(payload.to)}.html`;
-          a.click();
-          setTimeout(() => URL.revokeObjectURL(objUrl), 2000);
+          triggerBlobDownload(html, filename, "text/html;charset=utf-8");
           window.showToast("Archivo HTML descargado");
         } catch (err) {
           console.error(err);
-          window.showToast("Abre el editor desde http://localhost:3000 o Vercel para exportar HTML");
+          window.showToast("Error al exportar HTML: " + (err.message || "reintenta en un segundo"));
         }
       });
 
       // Copiar código HTML
       document.getElementById("btn-copy-html").addEventListener("click", async () => {
         try {
-          const html = await buildStandaloneHtml(collectPayload());
+          const payload = collectPayload();
+          const html = compileStandaloneHtmlFromCache(payload) || await buildStandaloneHtml(payload);
           await navigator.clipboard.writeText(html);
           window.showToast("Código HTML copiado");
         } catch (err) {
